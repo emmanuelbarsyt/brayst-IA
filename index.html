@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> BRAYST IA</title>
+    
+</head>
+<body>
+
+    <!-- Écran de chargement affiché au début -->
+    <div id="loading-screen">
+        <img src="AI.JPG" alt="Logo" class="loading-logo">
+        <p class="loading-text">Bienvenue jeunes à l'avenir prometteur....</p>
+    </div>
+
+    <!-- Partie gauche de la mise en page -->
+    <div id="gauche"> <p></p></div>
+    
+    <!-- Partie centrale contenant le chatbot -->
+    <div id="centre">
+        <div>
+            <!-- Logo du chatbot -->
+            <img class="logo" src="AI.JPG" width="150px" height="150px">
+            
+            <!-- Titre du chatbot -->
+            <h1 class="titre"><i> BRAYST</i></h1>
+        </div>
+
+        <!-- Menu (peut être utilisé pour la navigation plus tard) -->
+        <div id="menu"><br><br><br></div>
+
+        <!-- Conteneur principal du chatbot -->
+        <div id="corps">
+            <center>
+                <!-- Boîte où s'affichent les messages du chat -->
+                <div id="chatbox" class="chatbox"></div>
+                
+                <!-- Champ de saisie pour l'utilisateur -->
+                <input type="text" id="userInput" class="input-text" placeholder="Tapez votre message ici..." onkeyup="autoComplete()"/>
+
+                <!-- Affichage des suggestions pour la saisie automatique -->
+                <div id="suggestions" class="suggestions"></div>
+
+                <!-- Bouton pour envoyer le message -->
+                <button class="send-button" onclick="sendMessage()">Envoyer</button>
+            </center>
+        </div>
+
+        <!-- Pied de page contenant le copyright -->
+        <center>
+            <div id="pied">
+                <p class="copyright">
+                    <h1>Copyright© 2025gwet brayst, segolene</h1>
+                </p>
+            </div>
+        </center>
+    </div>
+
+    <!-- Partie droite de la mise en page -->
+    <div id="droite"><p></p></div> 
+
+    <script>
+    // Base de connaissances du chatbot (questions et réponses)
+    const knowledgeBase = {
+        "salut": "Bonjour ! Comment puis-je t'aider aujourd'hui ?",
+        "comment tu t'apapelles ?": "🤔Je suis Chatbot Amélioré, prêt à répondre à tes questions😃 !",
+        "qu'est-ce qu'un algorithme ?": "Un algorithme est une suite d'instructions permettant de résoudre un problème étape par étape.",
+        "quelle est la différence entre une variable et une constante ?": "Une variable peut changer de valeur pendant l'exécution du programme, alors qu'une constante conserve la même valeur.",
+        "comment fonctionne une structure conditionnelle ?": "Une structure conditionnelle permet d'exécuter différentes instructions en fonction d'une condition, comme if-else en programmation.",
+        "qu'est-ce qu'une boucle ?": "Une boucle est une structure répétitive permettant d'exécuter un bloc de code plusieurs fois selon une condition donnée.",
+        "qu'est-ce qu'une fonction en programmation ?": "Une fonction est un bloc de code réutilisable qui effectue une tâche spécifique.",
+        "quelle est la différence entre un langage compilé et un langage interprété ?": "Un langage compilé est traduit en code machine avant exécution, tandis qu'un langage interprété est traduit ligne par ligne pendant l'exécution.",
+        "quelles sont les étapes de la maintenance informatique ?": "Les étapes incluent l'analyse du problème, le diagnostic, la réparation et la vérification du bon fonctionnement.",
+        "quelle est la différence entre un disque dur HDD et un SSD ?": "Un SSD est plus rapide et plus résistant qu'un HDD, qui utilise des disques magnétiques rotatifs.",
+        "qu'est-ce qu'une adresse IP ?": "Une adresse IP est une identification unique d'un appareil sur un réseau.",
+        "quelle est la différence entre TCP et UDP ?": "TCP assure une transmission fiable avec vérification des paquets, tandis qu'UDP est plus rapide mais sans garantie de réception.",
+        "qu'est-ce qu'un pare-feu ?": "Un pare-feu est un dispositif de sécurité qui contrôle le trafic réseau entrantet sortant pour protéger un système.",
+        "tu as un sport que tu aime ?" :" merci pour la question  moi j'aime bien le basket-ball🏀👌. et vous  ",
+        "idem pour moi ." :"alors nous somme 🤞🧐"
+        
+
+
+    };
+       
+    
+
+    // Fonction pour corriger les fautes de frappe courantes
+    function correctSpelling(input) {
+        // Liste des fautes courantes et corrections
+        const corrections = {
+            "coment": "comment",
+            "tu t'appel": "tu t'appelles",
+            "cest": "c'est",
+        };
+
+        // Conversion en minuscule et correction des fautes
+        let correctedInput = input.toLowerCase();
+        for (let mistake in corrections) {
+            correctedInput = correctedInput.replace(new RegExp(mistake, 'g'), corrections[mistake]);
+        }
+        return correctedInput;
+    }
+
+    // Fonction pour afficher les suggestions d'auto-complétion
+    function autoComplete() {
+        const input = document.getElementById("userInput").value.toLowerCase();
+        const suggestionsDiv = document.getElementById("suggestions");
+        suggestionsDiv.innerHTML = "";
+        
+        if (input.length === 0) return;
+        
+        // Filtrage des suggestions
+        const suggestions = Object.keys(knowledgeBase).filter(question => question.startsWith(input));
+        
+        // Affichage des suggestions dans la liste
+        suggestions.forEach(suggestion => {
+            const suggestionItem = document.createElement("div");
+            suggestionItem.className = "suggestion-item";
+            suggestionItem.innerText = suggestion;
+            suggestionItem.onclick = function() {
+                document.getElementById("userInput").value = suggestion;
+                suggestionsDiv.innerHTML = "";
+            };
+            suggestionsDiv.appendChild(suggestionItem);
+        });
+    }
+
+    // Fonction pour envoyer un message au chatbot
+    function sendMessage() {
+        const input = document.getElementById("userInput");
+        const chatbox = document.getElementById("chatbox");
+        let userMessage = input.value.trim();
+        if (userMessage === "") return;
+
+        userMessage = correctSpelling(userMessage);
+        const userHtml = `<div class='message user-message'>${userMessage}</div>`;
+        chatbox.innerHTML += userHtml;
+
+        // Réponse du chatbot
+        const botResponse = knowledgeBase[userMessage] || "Je ne connais pas encore cette réponse.";
+        const botHtml = `<div class='message bot-message'>${botResponse}</div>`;
+        
+        setTimeout(() => {
+            chatbox.innerHTML += botHtml;
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }, 500);
+
+        input.value = "";
+        document.getElementById("suggestions").innerHTML = "";
+    }
+
+    // Animation de l'écran de chargement
+    window.onload = function() {
+        setTimeout(() => {
+            document.getElementById("loading-screen").style.opacity = "0";
+            setTimeout(() => {
+                document.getElementById("loading-screen").style.display = "none";
+                document.body.innerHTML += "<h2 class='welcome-message'></h2>";
+            }, 1000);
+        }, 3000);
+    };
+    </script>
+</body>
+<style>
+    *{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body{
+  height: 100vh;
+}
+#loading-screen {
+  border-radius: 10px;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 24px;
+  font-family: Arial, sans-serif;
+  z-index: 9999;
+  transition: opacity 1s ease-in-out;
+}
+
+.loading-logo {
+  width: 120px;
+  height: 120px;
+  animation: spin 2s linear infinite;
+  border-radius: 30%;
+  box-shadow: #f0f0f0;
+}
+
+.loading-text {
+  margin-top: 10px;
+  animation: blink 1.5s infinite;
+}
+
+/* Animation pour faire tourner le logo */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Animation pour faire clignoter le texte */
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+.welcome-message {
+  text-align: center;
+  font-size: 28px;
+  color: gold;
+  font-weight: bold;
+  margin-top: 20px;
+  animation: fadeIn 2s ease-in-out;
+}
+ 
+ h1{
+  color:red;
+  font-size: 50px;
+} 
+ 
+ 
+ #droite{
+  background-color: hsl(180, 80%, 51%);
+}
+  
+  #gauche{
+  background-color: hsl(180, 72%, 48%);
+}  
+  
+  body{
+    background-image: url(../fond.jpg);
+  
+}
+ 
+ .chatbox {
+  width: 700px;
+  color: white;
+  border-radius: 20px;
+  padding: 10px;
+  border: 2px solid white;
+
+  background: rgb(39, 68, 164);
+  min-height: 200px;
+  overflow-y: auto;
+}
+
+.input-text {
+  width: 600px;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.send-button {
+  padding: 10px;
+  border-radius: 10px;
+  background-color: red;
+  color: white;
+  border: 2px solid black;
+  cursor: pointer;
+}
+
+.message {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 10px;
+  max-width: 80%;
+}
+.user-message {
+  background-color:burlywood;
+  text-align: right;
+}
+
+.bot-message {
+  background-color:cornflowerblue;
+  text-align: left;
+}
+
+body {
+  background: linear-gradient(to right, #96982a);
+  color:aquamarine;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  animation: backgroundFade 5s infinite alternate;
+}
+
+@keyframes backgroundFade {
+  from { background: linear-gradient(to right, #96982a); }
+  to { background: linear-gradient(to right,#96982a); }
+}
+
+.logo {
+  border-radius: 30%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s ease-in-out;
+}
+
+.logo:hover {
+  transform: scale(1.1) rotate(10deg);
+  filter: brightness(1.2);
+}
+
+h1 {
+  display: inline-block;
+  position: fixed;
+  margin-top: 50px;
+  margin: right 0px;
+  text-align: center;
+  color:black;
+  font-size: 40px;
+  text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+  animation: fadeIn 5s ease-in-out, textGlow 1.10s infinite alternate;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes textGlow {
+  from { text-shadow: 2px 2px 10px rgba(255, 204, 0, 0.5); }
+  to { text-shadow: 4px 4px 15px rgba(255, 204, 0, 0.8); }
+}
+
+.chatbox {
+  width: 700px;
+  color: white;
+  border-radius: 20px;
+  padding: 10px;
+  border: 2px solid white;
+  background: rgba(0, 0, 0, 0.8);
+  min-height: 200px;
+  overflow-y: auto;
+  box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.5s;
+  height: 250px;
+  margin: 1px;
+}
+
+.chatbox:hover {
+  box-shadow: 6px 6px 20px rgba(255, 255, 255, 0.5);
+}
+
+.input-text {
+  width: 600px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid black;
+  background: black;
+  color:white;
+  outline: none;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.input-text:focus {
+  background: rgba(12, 147, 173, 0.5);
+  transform: scale(1.05);
+}
+
+.send-button {
+  padding: 10px;
+  border-radius: 10px;
+  background: #ff5733;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.3s;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+  animation: pulse 1.5s infinite alternate;
+}
+
+.send-button:hover {
+  transform: scale(1.1);
+  box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+.message {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 10px;
+  max-width: 80%;
+  animation: fadeInMessage 0.5s ease-in-out;
+  box-shadow: 2px 2px 6px blue;
+  transition: transform 0.3s;
+}
+
+.message:hover {
+  transform: scale(1.05);
+}
+
+@keyframes fadeInMessage {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.user-message {
+  background-color: burlywood;
+  text-align: right;
+  box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.bot-message {
+  background-color: cornflowerblue;
+  text-align: left;
+  box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.3);
+}
+    .suggestions {
+        position: absolute;
+        background:black;
+        color:white;
+        border: 1px solid rebeccapurple;
+        width: 400px;
+        max-height: 100px;
+        overflow-y: auto;
+        z-index: 1000;
+        background-origin: padding-box;
+        box-shadow:2px solid rebeccapurple ;
+      border-radius: 10px;  
+    }
+    .suggestion-item {
+        padding: 8px;
+        cursor: pointer;
+    }
+    .suggestion-item:hover {
+        background: #f0f0f0;
+    }
+    
+    #gauche{
+      color: black;
+      font-size: small;
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: aqua;
+      min-height: 10px;
+      max-width: fit-content; 
+
+    }
+    p {
+      display: block;
+      margin-block-start: 10px;
+      margin-block-end: 10px;
+      margin-inline-start: 0px;
+      margin-inline-end: 0px;
+      unicode-bidi: isolate;
+  }
+  
+  #pied {
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+  color:wheat;
+}
+</style>
+</html>
